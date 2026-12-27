@@ -180,14 +180,14 @@ describe("a link to a reconciliation", () => {
     openRuns(`${RECONCILIATION}?run=2&break=${KEY}`);
     expect(await screen.findByText("Message in run two.")).toBeInTheDocument();
     expect(await picker()).toHaveValue("2");
-    expect(screen.getAllByRole("button", { name: "Close" })).toHaveLength(1);
+    expect(screen.getAllByRole("button", { name: /^Close review of / })).toHaveLength(1);
   });
 
   it("is written as selections are made, and works when opened again", async () => {
     const user = userEvent.setup();
     const first = openRuns(RECONCILIATION);
     await user.selectOptions(await picker(), "2");
-    await user.click((await screen.findAllByRole("button", { name: "Review" }))[0]!);
+    await user.click((await screen.findAllByRole("button", { name: /^Review / }))[0]!);
     expect(window.location.hash).toBe(`${RECONCILIATION}?run=2&break=${KEY}`);
 
     const link = window.location.hash;
@@ -201,20 +201,20 @@ describe("a link to a reconciliation", () => {
     const user = userEvent.setup();
     // Without the run, the link would follow whichever run is latest when it is opened.
     openRuns(RECONCILIATION, [runs[1]!, runs[2]!]);
-    await user.click((await screen.findAllByRole("button", { name: "Review" }))[0]!);
+    await user.click((await screen.findAllByRole("button", { name: /^Review / }))[0]!);
     expect(params()).toEqual({ run: "2", break: KEY });
   });
 
   it("drops the break when it is closed or another run is picked", async () => {
     const user = userEvent.setup();
     openRuns(`${RECONCILIATION}?run=2&break=${KEY}`);
-    await user.click(await screen.findByRole("button", { name: "Close" }));
+    await user.click(await screen.findByRole("button", { name: /^Close review of / }));
     expect(params()).toEqual({ run: "2" });
 
-    await user.click(screen.getAllByRole("button", { name: "Review" })[0]!);
+    await user.click(screen.getAllByRole("button", { name: /^Review / })[0]!);
     await user.selectOptions(await picker(), "1");
     expect(params()).toEqual({ run: "1" });
-    await waitFor(() => expect(screen.queryByRole("button", { name: "Close" })).toBeNull());
+    await waitFor(() => expect(screen.queryByRole("button", { name: /^Close review of / })).toBeNull());
   });
 
   it("follows another link pasted over the first", async () => {
@@ -252,7 +252,7 @@ describe("a link to something that is gone", () => {
     openRuns(`${RECONCILIATION}?run=${id}&break=${KEY}`, [runs[1]!, runs[2]!]);
     expect(await screen.findByText(/The reconciliation this link points to was not found/)).toBeInTheDocument();
     expect(await picker()).toHaveValue("2");
-    expect(screen.queryByRole("button", { name: "Close" })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Close review of / })).toBeNull();
   });
 
   it("does not open the missing run's break when a filter is then changed", async () => {
@@ -260,13 +260,13 @@ describe("a link to something that is gone", () => {
     openRuns(`${RECONCILIATION}?run=99&break=${KEY}`, [runs[1]!, runs[2]!]);
     await user.click(await screen.findByRole("checkbox", { name: "Only unmatched" }));
     expect(params()).toEqual({ run: "2", positions: "all" });
-    expect(screen.queryByRole("button", { name: "Close" })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Close review of / })).toBeNull();
   });
 
   it("shows the run and says so when the break is not in it", async () => {
     openRuns(`${RECONCILIATION}?run=2&break=NOPE`);
     expect(await screen.findByText(/The break this link points to is not in this result/)).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Close" })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Close review of / })).toBeNull();
   });
 
   it("says so for a clean run too", async () => {
@@ -292,25 +292,25 @@ describe("a link to a corporate action", () => {
   it("is written as an action and its break are picked", async () => {
     const user = userEvent.setup();
     openActions(ACTIONS);
-    await user.click(await screen.findByRole("button", { name: "Review" }));
+    await user.click(await screen.findByRole("button", { name: /^Review / }));
     expect(params()).toEqual({ action: "7", break: UNPAID });
 
     // Action 5 has a break under the same key, which must not open by itself.
     await user.click(screen.getByRole("button", { name: "Coupon 5" }));
     expect(params()).toEqual({ action: "5" });
-    expect(screen.queryByRole("button", { name: "Close" })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Close review of / })).toBeNull();
   });
 
   it("shows the first action when the one named is gone, and does not open its break", async () => {
     openActions(`${ACTIONS}?action=99&break=${UNPAID}`);
     expect(await screen.findByText(/The corporate action this link points to was not found/)).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 3, name: "Coupon 7" })).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Close" })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Close review of / })).toBeNull();
 
     // Picking the action shown instead must not open the missing action's break in it.
     await userEvent.setup().click(screen.getByRole("button", { name: "Coupon 7" }));
     expect(params()).toEqual({ action: "7" });
-    expect(screen.queryByRole("button", { name: "Close" })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Close review of / })).toBeNull();
   });
 });
 
@@ -320,7 +320,7 @@ describe("a break list on its own, as on the Controls tab", () => {
     mock = mockApi({ [`GET /assets/${ID}/events`]: [] });
     render(<BreakTable assetId={ID} breaks={[breakOf("LATE_INSTRUCTION:1", "Late.")]} onChange={() => {}} />);
     const row = screen.getByRole("row", { name: /Late instruction/ });
-    expect(within(row).getByRole("button", { name: "Close" })).toBeInTheDocument();
+    expect(within(row).getByRole("button", { name: /^Close review of / })).toBeInTheDocument();
   });
 });
 

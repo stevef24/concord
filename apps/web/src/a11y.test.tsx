@@ -506,7 +506,7 @@ describe("accessibility: settings and the break table", () => {
   it("the break table with a sign-off row expanded", async () => {
     mockApi({});
     const { container } = render(<BreakTable assetId={ready.id} breaks={breaks} onChange={() => {}} />);
-    await userEvent.click(screen.getAllByRole("button", { name: "Review" })[0] as HTMLElement);
+    await userEvent.click(screen.getAllByRole("button", { name: /^Review / })[0] as HTMLElement);
     await screen.findByLabelText(/^Note/);
     await expectNoViolations(container, { known: emptyTh(1) });
   });

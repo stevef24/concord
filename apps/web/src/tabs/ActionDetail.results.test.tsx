@@ -289,7 +289,7 @@ describe("a clean result", () => {
     open([clean]);
     await detail("Q2 coupon");
     expect(screen.queryByRole("heading", { name: "Breaks" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Review" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /^Review / })).not.toBeInTheDocument();
   });
 
   it("lists each holder's entitlement with Matched, and a link to each transaction", async () => {
@@ -410,7 +410,7 @@ describe("a breaking result", () => {
     expect(breaks.getByText("Short")).toBeInTheDocument();
     expect(breaks.getByText("Missing")).toBeInTheDocument();
     expect(breaks.getByText("Unexpected")).toBeInTheDocument();
-    expect(breaks.getAllByRole("button", { name: "Review" })).toHaveLength(3);
+    expect(breaks.getAllByRole("button", { name: /^Review / })).toHaveLength(3);
     // The break table compares Expected with Observed for distribution breaks.
     expect(breaks.getByRole("columnheader", { name: "Expected" })).toBeInTheDocument();
     expect(breaks.getByRole("columnheader", { name: "Observed" })).toBeInTheDocument();
@@ -453,7 +453,7 @@ describe("a breaking result", () => {
     const { api, onChange } = open([breaking], { [`PUT /assets/${ASSET_ID}/notes`]: {} });
     await detail("Q1 coupon");
     const breaks = within(screen.getByRole("heading", { name: "Breaks" }).closest("section")!);
-    await userEvent.click(breaks.getAllByRole("button", { name: "Review" })[0]!);
+    await userEvent.click(breaks.getAllByRole("button", { name: /^Review / })[0]!);
     await userEvent.type(screen.getByLabelText(/^Note/), "Chased the paying agent");
     await userEvent.click(screen.getByRole("button", { name: "Acknowledge" }));
 

@@ -42,6 +42,8 @@ Everything to date; Concord's history begins 2026-10 with the commits below.
 
 ### Fixed
 
+- Screen readers now announce the break type and subject for each Review and Close button
+  and can identify the sign-off row it expands (#138).
 - The CLI answers an unknown flag, or a flag missing its value, with one line that names the
   flag, suggests the closest known one and points to `concord --help`, instead of Node's raw
   parser message (#581).

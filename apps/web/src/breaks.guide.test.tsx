@@ -29,7 +29,7 @@ describe("sign-off panel", () => {
     render(<BreakTable assetId="a" breaks={[item]} onChange={() => {}} />);
     expect(screen.queryByRole("link", { name: /guide to reviewing and signing off breaks/i })).not.toBeInTheDocument();
 
-    await userEvent.setup().click(screen.getByRole("button", { name: "Review" }));
+    await userEvent.setup().click(screen.getByRole("button", { name: /^Review / }));
 
     const link = screen.getByRole("link", { name: "guide to reviewing and signing off breaks" });
     expect(link).toHaveAttribute("href", "https://github.com/useconcord/concord/blob/main/docs/reviewing-breaks.md");

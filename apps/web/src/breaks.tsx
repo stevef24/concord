@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { api, type Break, type ChainEvent } from "./api";
 import { draftKey, readDraft, useKeepDraft } from "./drafts";
 import { isMessageKey, t } from "./messages";
@@ -16,6 +16,7 @@ import {
   Tx,
   Units,
   inputClass,
+  short,
   useAction,
   useLoad,
   when,
@@ -733,6 +734,11 @@ function BreakRow(props: {
   onDone: () => void;
 }) {
   const { item: b, control, age } = props;
+  const signOffId = useId();
+  const label = breakLabel(b.type);
+  const holders = b.holderIds?.join(", ");
+  const subject = b.address ? [short(b.address), holders, b.ref] : [b.ref || holders || "Whole asset"];
+  const identifier = [...subject, b.txHash?.slice(0, 8)].filter(Boolean).join(", ");
   return (
     <>
       <tr>
@@ -742,10 +748,10 @@ function BreakRow(props: {
             checked={props.selected}
             onChange={props.onToggleSelect}
             disabled={props.selectDisabled}
-            aria-label={`Select ${breakLabel(b.type)}`}
+            aria-label={`Select ${label}`}
           />
         </td>
-        <td className="font-medium">{breakLabel(b.type)}</td>
+        <td className="font-medium">{label}</td>
         <td>
           <div className="flex flex-col gap-0.5">
             {b.address ? (
@@ -753,12 +759,12 @@ function BreakRow(props: {
             ) : b.ref ? (
               <span className="num">{b.ref}</span>
             ) : b.holderIds?.length ? (
-              <span className="num">{b.holderIds.join(", ")}</span>
+              <span className="num">{holders}</span>
             ) : (
               <span className="text-muted">Whole asset</span>
             )}
             {b.address && b.holderIds && b.holderIds.length > 0 && (
-              <span className="text-xs text-muted">{b.holderIds.join(", ")}</span>
+              <span className="text-xs text-muted">{holders}</span>
             )}
             {b.address && b.ref && <span className="num text-xs text-muted">{b.ref}</span>}
             <Tx hash={b.txHash} />
@@ -796,13 +802,18 @@ function BreakRow(props: {
           <StatusBadge status={b.status} />
         </td>
         <td className="r">
-          <Button onClick={props.onToggle} aria-expanded={props.expanded}>
+          <Button
+            onClick={props.onToggle}
+            aria-label={`${props.expanded ? "Close review of" : "Review"} ${label} for ${identifier}`}
+            aria-expanded={props.expanded}
+            aria-controls={props.expanded ? signOffId : undefined}
+          >
             {props.expanded ? "Close" : "Review"}
           </Button>
         </td>
       </tr>
       {props.expanded && (
-        <tr>
+        <tr id={signOffId}>
           <td colSpan={6 + (control ? 0 : 3) + (props.firstSeen ? 1 : 0)} className="!p-0">
             <SignOff assetId={props.assetId} item={b} onDone={props.onDone} />
           </td>

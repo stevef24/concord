@@ -46,7 +46,7 @@ afterEach(() => cleanup());
 describe("SignOff in BreakTable", () => {
   it("rejects empty and whitespace-only notes on Resolve without calling API and shows signed-as hint", async () => {
     render(<BreakTable assetId="FUND" breaks={[makeBreak()]} onChange={() => {}} />);
-    fireEvent.click(screen.getByRole("button", { name: "Review" }));
+    fireEvent.click(screen.getByRole("button", { name: /^Review / }));
 
     expect(screen.getByText(/signed as Ann Alpha \(ann@alpha\.test\)/)).toBeTruthy();
 
@@ -64,7 +64,7 @@ describe("SignOff in BreakTable", () => {
     apiMock.mockResolvedValueOnce({});
     const onChange = vi.fn();
     render(<BreakTable assetId="FUND" breaks={[makeBreak()]} onChange={onChange} />);
-    fireEvent.click(screen.getByRole("button", { name: "Review" }));
+    fireEvent.click(screen.getByRole("button", { name: /^Review / }));
 
     fireEvent.change(screen.getByLabelText(/Note/), { target: { value: "Verified with TA" } });
     fireEvent.click(screen.getByRole("button", { name: "Resolve" }));
@@ -87,7 +87,7 @@ describe("SignOff in BreakTable", () => {
   it("sends status 'acknowledged' on Acknowledge with a note", async () => {
     apiMock.mockResolvedValueOnce({});
     render(<BreakTable assetId="FUND" breaks={[makeBreak()]} onChange={() => {}} />);
-    fireEvent.click(screen.getByRole("button", { name: "Review" }));
+    fireEvent.click(screen.getByRole("button", { name: /^Review / }));
 
     fireEvent.change(screen.getByLabelText(/Note/), { target: { value: "Investigating" } });
     fireEvent.click(screen.getByRole("button", { name: "Acknowledge" }));
@@ -110,7 +110,7 @@ describe("SignOff in BreakTable", () => {
     apiMock.mockResolvedValueOnce({});
     const resolved = makeBreak({ status: "resolved", note: "" });
     render(<BreakTable assetId="FUND" breaks={[resolved]} onChange={() => {}} />);
-    fireEvent.click(screen.getByRole("button", { name: "Review" }));
+    fireEvent.click(screen.getByRole("button", { name: /^Review / }));
 
     fireEvent.click(screen.getByRole("button", { name: "Reopen" }));
 
@@ -131,7 +131,7 @@ describe("SignOff in BreakTable", () => {
   it("shows stale-note explanation and preserves the previous note text when noteStale is true", () => {
     const stale = makeBreak({ noteStale: true, note: "Earlier audit explanation" });
     render(<BreakTable assetId="FUND" breaks={[stale]} onChange={() => {}} />);
-    fireEvent.click(screen.getByRole("button", { name: "Review" }));
+    fireEvent.click(screen.getByRole("button", { name: /^Review / }));
 
     expect(screen.getByText(/The figures changed after the last sign-off, so this break reopened/)).toBeTruthy();
     expect((screen.getByLabelText(/Note/) as HTMLTextAreaElement).value).toBe("Earlier audit explanation");

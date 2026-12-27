@@ -165,7 +165,7 @@ describe("drafts across an expired session", () => {
     await press("Resolve");
     await waitFor(() => expect(screen.queryByRole("textbox", { name: /^Note/ })).toBeNull());
     expect(writes).toHaveLength(2);
-    await press("Review");
+    await press(/^Review /);
     expect((await noteField()).value).toBe("");
   });
 

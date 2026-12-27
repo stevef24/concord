@@ -61,7 +61,7 @@ describe("BreakTable sign-off history", () => {
     });
 
     render(<BreakTable assetId="FUND" breaks={[item]} onChange={() => {}} />);
-    fireEvent.click(screen.getByRole("button", { name: "Review" }));
+    fireEvent.click(screen.getByRole("button", { name: /^Review / }));
 
     const historyRegion = screen.getByLabelText("Sign-off history");
     const items = within(historyRegion).getAllByRole("listitem");
@@ -81,7 +81,7 @@ describe("BreakTable sign-off history", () => {
   it("hides the history timeline when history is absent", () => {
     const item = sampleBreak();
     render(<BreakTable assetId="FUND" breaks={[item]} onChange={() => {}} />);
-    fireEvent.click(screen.getByRole("button", { name: "Review" }));
+    fireEvent.click(screen.getByRole("button", { name: /^Review / }));
 
     expect(screen.queryByLabelText("Sign-off history")).toBeNull();
   });

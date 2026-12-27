@@ -107,7 +107,7 @@ const headers = () =>
 const cellsOf = (row: number) => within(bodyRows()[row]!).getAllByRole("cell").slice(1);
 /** The body rows, one per break plus any sign-off row. */
 const bodyRows = () => within(screen.getByRole("table").querySelector("tbody")!).getAllByRole("row");
-const reviewButtons = () => screen.getAllByRole("button", { name: "Review" });
+const reviewButtons = () => screen.getAllByRole("button", { name: /^Review / });
 
 describe("column headers", () => {
   it("compares Chain with Register for position breaks", () => {
@@ -158,7 +158,7 @@ describe("column headers", () => {
 
   it("renders no rows for an empty list", () => {
     show([]);
-    expect(screen.queryAllByRole("button", { name: "Review" })).toHaveLength(0);
+    expect(screen.queryAllByRole("button", { name: /^Review / })).toHaveLength(0);
     expect(screen.getByRole("table").querySelector("tbody")?.children).toHaveLength(0);
   });
 });
@@ -274,6 +274,42 @@ describe("expanding a row", () => {
   /** The cell the sign-off panel sits in: the only one with a colspan. */
   const panelCell = () => screen.getByRole("table").querySelector("td[colspan]") as HTMLTableCellElement;
 
+  it("names each review by its break and subject and links the keyboard toggle to its sign-off row", async () => {
+    const user = userEvent.setup();
+    show([
+      another(position, 11, { address: "GROSE0000000000NORTH" }),
+      another(position, 12, { address: null, ref: "LOT-42", message: "Check the second lot." }),
+      another(position, 13, { address: null, holderIds: ["DESK-7"] }),
+    ]);
+
+    const [first, second, third] = reviewButtons();
+    expect(first).toHaveAccessibleName("Review Quantity mismatch for GROSE…NORTH");
+    expect(second).toHaveAccessibleName("Review Quantity mismatch for LOT-42");
+    expect(third).toHaveAccessibleName("Review Quantity mismatch for DESK-7");
+
+    within(bodyRows()[1]!).getByRole("checkbox").focus();
+    await user.tab();
+    expect(second).toHaveFocus();
+    await user.keyboard("{Enter}");
+    expect(second).toHaveTextContent(/^Close$/);
+    expect(second).toHaveAccessibleName("Close review of Quantity mismatch for LOT-42");
+    expect(second).toHaveAttribute("aria-expanded", "true");
+    const panel = bodyRows()[2]!;
+    expect(panel).toHaveTextContent("Check the second lot.");
+    expect(panel.id).not.toBe("");
+    expect(second).toHaveAttribute("aria-controls", panel.id);
+    expect(first).not.toHaveAttribute("aria-controls");
+    expect(third).not.toHaveAttribute("aria-controls");
+
+    await user.keyboard(" ");
+    expect(panel).not.toBeInTheDocument();
+    expect(second).toHaveFocus();
+    expect(second).toHaveTextContent(/^Review$/);
+    expect(second).toHaveAccessibleName("Review Quantity mismatch for LOT-42");
+    expect(second).toHaveAttribute("aria-expanded", "false");
+    expect(second).not.toHaveAttribute("aria-controls");
+  });
+
   it("starts closed, with every row offering Review", () => {
     show([position, another(position, 2)]);
     expect(reviewButtons()).toHaveLength(2);
@@ -285,7 +321,7 @@ describe("expanding a row", () => {
     show([position, another(position, 2, { message: "Second break." })]);
     await userEvent.click(reviewButtons()[0]!);
 
-    const close = screen.getByRole("button", { name: "Close" });
+    const close = screen.getByRole("button", { name: /^Close review of / });
     expect(close).toHaveAttribute("aria-expanded", "true");
     expect(screen.getByLabelText(/^Note/)).toBeInTheDocument();
     // The panel is its own row, directly after the break it belongs to and before the next one.
@@ -300,7 +336,7 @@ describe("expanding a row", () => {
   it("closes again when Close is pressed", async () => {
     show([position]);
     await userEvent.click(reviewButtons()[0]!);
-    await userEvent.click(screen.getByRole("button", { name: "Close" }));
+    await userEvent.click(screen.getByRole("button", { name: /^Close review of / }));
     expect(panelCell()).toBeNull();
     expect(screen.queryByLabelText(/^Note/)).toBeNull();
     expect(reviewButtons()[0]).toHaveAttribute("aria-expanded", "false");
@@ -312,19 +348,19 @@ describe("expanding a row", () => {
     expect(panelCell()).toHaveTextContent("The chain holds more than the register.");
 
     // The first row's button now says Close, so the remaining Review button belongs to the second row.
-    await userEvent.click(screen.getByRole("button", { name: "Review" }));
-    expect(screen.getAllByRole("button", { name: "Close" })).toHaveLength(1);
+    await userEvent.click(screen.getByRole("button", { name: /^Review / }));
+    expect(screen.getAllByRole("button", { name: /^Close review of / })).toHaveLength(1);
     expect(screen.getAllByLabelText(/^Note/)).toHaveLength(1);
     expect(screen.getAllByRole("table")[0]!.querySelectorAll("td[colspan]")).toHaveLength(1);
     expect(panelCell()).toHaveTextContent("Second break.");
-    expect(bodyRows()[0]).toContainElement(screen.getByRole("button", { name: "Review" }));
+    expect(bodyRows()[0]).toContainElement(screen.getByRole("button", { name: /^Review / }));
   });
 
   it("opens the panel for the row that was pressed, not the first one", async () => {
     show([position, another(position, 2, { message: "Second break." })]);
     await userEvent.click(reviewButtons()[1]!);
     expect(panelCell()).toHaveTextContent("Second break.");
-    expect(bodyRows()[1]).toContainElement(screen.getByRole("button", { name: "Close" }));
+    expect(bodyRows()[1]).toContainElement(screen.getByRole("button", { name: /^Close review of / }));
   });
 
   describe("spans every visible column", () => {
